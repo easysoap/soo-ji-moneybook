@@ -50,7 +50,40 @@
     return firebase.firestore();
   }
 
+  // Reads receipt captures with Gemini through Firebase AI Logic, protected by App Check.
+  async function geminiSample(config) {
+    const SDK_AI = 'https://www.gstatic.com/firebasejs/13.5.1/';
+    const [core, check, ai] = await Promise.all(['app', 'app-check', 'ai'].map(n => import(SDK_AI + 'firebase-' + n + '.js')));
+    const app = core.initializeApp(config, 'ai');
+    check.initializeAppCheck(app, { provider: new check.ReCaptchaEnterpriseProvider(window.RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+    const model = ai.getGenerativeModel(ai.getAI(app, { backend: new ai.GoogleAIBackend() }),
+      { model: window.AI_MODEL, generationConfig: { responseMimeType: 'application/json' } });
+    const part = blob => new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => ok({ inlineData: { data: r.result.split(',')[1], mimeType: blob.type } });
+      r.onerror = no; r.readAsDataURL(blob);
+    });
+    return {
+      limits: async () => ({ images: true, webSearch: false }),
+      json: async (prompt, options = {}) => {
+        try {
+          const res = await model.generateContent([prompt, ...await Promise.all((options.images || []).map(part))], { signal: options.signal });
+          return JSON.parse(res.response.text());
+        } catch (err) {
+          console.error(err);
+          if (/429|quota|exhausted/i.test(String(err && err.message))) throw Object.assign(new Error('quota'), { code: 'rate_limited' });
+          throw err;
+        }
+      }
+    };
+  }
+
   window.claude = {
-    use: async name => name !== 'db' ? null : (window.FIREBASE_CONFIG ? firebaseDb(window.FIREBASE_CONFIG) : localDb())
+    use: async name => {
+      const config = window.FIREBASE_CONFIG;
+      if (name === 'db') return config ? firebaseDb(config) : localDb();
+      if (name === 'sample' && config && window.RECAPTCHA_SITE_KEY) return geminiSample(config);
+      return null;
+    }
   };
 })();

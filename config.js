@@ -7,3 +7,7 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "52957261664",
   appId: "1:52957261664:web:411d6b6917a0b479027805"
 };
+
+// Receipt capture: stays off until the reCAPTCHA Enterprise site key (public) is filled in.
+window.RECAPTCHA_SITE_KEY = null;
+window.AI_MODEL = 'gemini-3.8-flash';
