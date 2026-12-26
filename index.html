@@ -216,6 +216,9 @@ header{height:50px}#monthRow{margin-top:0}
 #quickDone{display:flex;justify-content:center;align-items:center;gap:6px;min-height:44px;font-size:15px}#quickDone button{width:auto;margin:0;padding:0 10px;min-height:44px;background:none;border:0;color:var(--sub);text-decoration:underline}
 #formTop{display:flex;align-items:center;gap:6px}#formTop button{width:auto;margin:0;min-height:44px}#formTop #save{padding:0 22px;border-radius:22px}
 img.spark{height:auto}
+summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary h2{margin:0}summary::after{content:"";width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:6px}
+details[open] summary::after{transform:rotate(225deg)}
 </style>
 </head>
 <body>
@@ -254,7 +257,7 @@ img.spark{height:auto}
     <input id="search" type="search" placeholder="내용 검색" aria-label="내용 검색">
     <div class="filters" style="margin-top:8px"><select id="fcat" aria-label="분류 필터"></select><select id="fwho" aria-label="사람 필터"><option value="">두 사람 모두</option><option>수현</option><option>지섭</option></select></div>
   </section>
-  <section><div class="row"><h2 id="listTitle"></h2><button class="soft" id="copy">표로 복사</button></div><ul id="list"></ul></section>
+  <section><div class="row"><h2 id="listTitle"></h2></div><ul id="list"></ul></section>
 </div>
 
 <div data-page="budget" hidden>
@@ -271,9 +274,9 @@ img.spark{height:auto}
   <section><h2>최근 6개월</h2><div class="cols" id="chart"></div></section>
   <section><h2>고정비</h2><small>매달 자동으로 더해져요</small><ul id="fixed"></ul>
     <div class="two"><button class="soft" id="shotFixed" hidden>캡쳐로 추가</button><button class="soft" id="addFixed">직접 추가</button></div></section>
-  <section><h2>홈 화면 문구</h2><small>그림마다 어울리는 문구 중 하나가 랜덤으로 나와요. 새 문구는 어울리는 그림을 고르고 적어 주세요.</small><ul id="words"></ul>
+  <section><details><summary><h2>홈 화면 문구</h2></summary><small>그림마다 어울리는 문구 중 하나가 랜덤으로 나와요. 새 문구는 어울리는 그림을 고르고 적어 주세요.</small><ul id="words"></ul>
     <div id="wordPics" role="group" aria-label="어울리는 그림"></div>
-    <form id="wordForm"><input id="word" maxlength="30" placeholder="새 문구 입력" aria-label="새 문구 입력" autocomplete="off" required><button id="wordAdd" disabled>추가</button></form></section>
+    <form id="wordForm"><input id="word" maxlength="30" placeholder="새 문구 입력" aria-label="새 문구 입력" autocomplete="off" required><button id="wordAdd" disabled>추가</button></form></details></section>
   <button class="soft" id="logout" type="button" hidden>로그아웃</button>
   <section class="row"><span>이 휴대폰 사용자</span><select id="me" aria-label="이 휴대폰 사용자"><option>수현</option><option>지섭</option></select></section>
 </div>
@@ -867,11 +870,6 @@ $('scanSave').onclick=async()=>{
     picked=chosen[0].date.value;month=new Date(picked.slice(0,4),picked.slice(5,7)-1,1);
     closeScan();render();giveCharm();
   }catch(err){$('scanSave').disabled=false;$('scanMsg').textContent='저장하지 못했어요. 다시 눌러 주세요.'}
-};
-$('copy').onclick=async()=>{
-  const text=['날짜\t내용\t금액\t분류\t사람',...filtered().map(i=>[i.date,i.memo.replace(/\s+/g,' '),i.amount,i.cat,i.who].join('\t'))].join('\n');
-  try{await navigator.clipboard.writeText(text);$('copy').textContent='복사됨'}catch(err){$('copy').textContent='복사 실패'}
-  setTimeout(()=>{$('copy').textContent='표로 복사'},1500);
 };
 ['search','fcat','fwho'].forEach(id=>{$(id).oninput=render});
 const placeActs=tab=>document.querySelector(tab==='home'?'.home':'header').append($('acts'));
