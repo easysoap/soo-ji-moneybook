@@ -304,6 +304,15 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #cartList li.done .meta{opacity:.5}
 #cart .check{position:relative;width:18px;height:18px;min-width:18px;min-height:18px;border-width:1.5px;font-size:11px}
 #cart .check::after{content:"";position:absolute;inset:-11px}
+/* names start on one line down the list; the link mark sits right after the name, the photo before the stars */
+#cartList .words{flex:1;gap:2px}
+#cartList .head{display:flex;align-items:center;gap:3px;min-width:0}
+#cartList .title{min-width:0;line-height:20px;overflow-wrap:anywhere}
+#cartList .golink{flex:none;width:22px;height:20px;margin:0;border-radius:6px;color:#a5a5ad}
+#cartList .golink svg{width:13px;height:13px}
+#cartList .meta{min-height:16px;line-height:16px}
+#cartList .shot{flex:none;margin:0}
+#cartList li{min-height:64px}
 </style>
 </head>
 <body>
@@ -1059,11 +1068,12 @@ function drawCart(){
       cartSet(i,{[key]:n});drawCart();
       if(!was&&i.su===5&&i.ji===5)bothFive();
     })));
-    const name=el('span',null,'name'),text=el('span',i.name,'title'),meta=el('span',null,'meta');
+    const name=el('span',null,'name'),text=el('span',i.name,'title'),head=el('span',null,'head'),meta=el('span',null,'meta');head.append(text);
     if(i.price>0)meta.append(el('em',i.price.toLocaleString('ko-KR')+'원','price'));
-    if(/^https?:\/\//i.test(i.url||'')){const a=el('a',null,'golink');a.innerHTML=LINK_ICON;a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',i.name+' 링크 열기');meta.append(a)}
-    if(isPhoto(i.img)||isPicLink(i.url)){const b=el('button',null,'shot'),pic=el('img');b.type='button';b.setAttribute('aria-label',i.name+' 사진 보기');pic.src=isPhoto(i.img)?i.img:i.url;pic.alt='';pic.onerror=()=>b.remove();b.append(pic);b.onclick=()=>{$('viewImg').src=i.img||i.url;$('viewer').hidden=false};name.append(b)}
-    const words=el('span',null,'words');words.append(text);if(meta.childNodes.length)words.append(meta);name.append(words);
+    if(/^https?:\/\//i.test(i.url||'')){const a=el('a',null,'golink');a.innerHTML=LINK_ICON;a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',i.name+' 링크 열기');head.append(a)}
+    let thumb=null;
+    if(isPhoto(i.img)||isPicLink(i.url)){const b=el('button',null,'shot'),pic=el('img');b.type='button';b.setAttribute('aria-label',i.name+' 사진 보기');pic.src=isPhoto(i.img)?i.img:i.url;pic.alt='';pic.onerror=()=>b.remove();b.append(pic);b.onclick=()=>{$('viewImg').src=i.img||i.url;$('viewer').hidden=false};thumb=b}
+    const words=el('span',null,'words');words.append(head);if(meta.childNodes.length)words.append(meta);name.append(words);if(thumb)name.append(thumb);
     li.append(check,name,box);li.dataset.id=i.id;holdToEdit(li,i.id);return li}));
   // rows slide to their new places
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('cartList').querySelectorAll('li[data-id]').forEach(li=>{const d=before[li.dataset.id]-li.getBoundingClientRect().top;if(d)li.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:450,easing:'ease-out'})});
@@ -1071,7 +1081,7 @@ function drawCart(){
   showAdded();
   const buy=cart.filter(i=>!i.done),priced=buy.filter(i=>i.price>0),total=$('cartTotal');
   total.hidden=!priced.length;
-  if(priced.length){const none=buy.length-priced.length;total.replaceChildren(el('span','다 사면'+(none?' (가격 없는 것 '+none+'개 빼고)':'')),el('b',priced.reduce((n,i)=>n+i.price,0).toLocaleString('ko-KR')+'원'))}
+  if(priced.length){total.replaceChildren(el('span','다 사면'),el('b',priced.reduce((n,i)=>n+i.price,0).toLocaleString('ko-KR')+'원'))}
   $('cartClear').hidden=!cart.some(i=>i.done);
   const left=cart.filter(i=>!i.done).length;$('cartN').hidden=!left;$('cartN').textContent=left;
 }
