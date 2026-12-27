@@ -1003,6 +1003,14 @@ function starRow(key,label,n,set){
     row.append(b)}
   return row;
 }
+// after adding, bring the new row into view
+let addedId=null;
+function showAdded(){
+  const box=$('cartList'),li=addedId&&box.querySelector('li[data-id="'+addedId+'"]');if(!li)return;
+  addedId=null;
+  const b=box.getBoundingClientRect(),r=li.getBoundingClientRect(),d=r.bottom>b.bottom?r.bottom-b.bottom:r.top<b.top?r.top-b.top:0;
+  if(d)box.scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
 function drawCart(){
   // always by total stars; right after a tap, wait a moment so the star can hop first
   if(!cartHold)sortCart();
@@ -1026,6 +1034,7 @@ function drawCart(){
   // rows slide to their new places
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('cartList').querySelectorAll('li[data-id]').forEach(li=>{const d=before[li.dataset.id]-li.getBoundingClientRect().top;if(d)li.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:450,easing:'ease-out'})});
   if(!list.length)$('cartList').append(el('li','살 것이 생기면 아래에 적어 주세요.','sub'));
+  showAdded();
   $('cartClear').hidden=!cart.some(i=>i.done);
   const left=cart.filter(i=>!i.done).length;$('cartN').hidden=!left;$('cartN').textContent=left;
 }
@@ -1070,7 +1079,8 @@ $('editDel').onclick=()=>{
 $('cartForm').onsubmit=e=>{
   e.preventDefault();const name=$('cartName').value.trim();if(!name||!db)return;
   const item={name,su:0,ji:0,done:false,at:Date.now()};
-  cartDoc(Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set(item).catch(fail);
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  addedId=id;cartDoc(id).set(item).catch(fail);showAdded();
   $('cartName').value='';
 };
 
