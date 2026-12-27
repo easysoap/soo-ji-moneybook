@@ -289,6 +289,10 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #editUrl{flex:1;min-width:0;padding:12px 0;font-size:16px;line-height:22px;color:#111;text-align:left;white-space:nowrap;overflow:hidden;outline:0;-webkit-user-select:text;user-select:text}
 #editUrl:empty::before{content:attr(data-ph);color:#8e8e93;pointer-events:none}
 #linkErr{margin:6px 18px 0;font-size:12px;color:#ff3b30}#linkErr[hidden]{display:none}
+/* a long press must not highlight anything; only the text boxes can be selected */
+#cart,#cart *,#cartEdit,#cartEdit *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#cart input,#cartEdit input,#cartEdit #editUrl,#cartEdit #editUrl *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#cart img,#cartEdit img{-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -1070,6 +1074,7 @@ const showPrice=n=>{$('editPrice').value=n>0?n.toLocaleString('ko-KR'):''};
 function findUrl(text){const m=text.match(/(https?:\/\/|www\.)[^\s"'<>]+/i);return m?(/^www/i.test(m[0])?'https://':'')+m[0]:''}
 // press and hold a row to edit its name and link
 let editId=null,delArmed=false;
+for(const box of [$('cart'),$('cartEdit')])box.addEventListener('selectstart',e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(!t?.closest('input,#editUrl'))e.preventDefault()});
 function holdToEdit(li,id){
   // (photo and link buttons keep their own taps)
   let timer=0,x=0,y=0;const stop=()=>{clearTimeout(timer);timer=0};
@@ -1083,6 +1088,7 @@ function holdToEdit(li,id){
 function openEdit(id){
   const i=cart.find(c=>c.id===id);if(!i||!$('cartEdit').hidden)return;
   editId=id;delArmed=false;$('editDel').textContent='삭제';$('editName').value=i.name;$('editUrl').value=i.url||'';showPrice(i.price);showPhoto(isPhoto(i.img)?i.img:'');linkError('');$('editSave').disabled=false;$('cartEdit').hidden=false;
+  getSelection()?.removeAllRanges();
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
 }
 // photos are shrunk on the phone and kept inside the item itself
