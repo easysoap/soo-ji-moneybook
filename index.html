@@ -245,6 +245,7 @@ details[open] summary::after{transform:rotate(225deg)}
 @media(prefers-reduced-motion:no-preference){#both img{animation:bothUp .7s cubic-bezier(.2,1.4,.4,1)}#both b{animation:bothTag .45s .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes bothUp{from{transform:translateY(60vh) rotate(-20deg)}}@keyframes bothTag{from{transform:scale(0)}}}
 .confetti{position:fixed;z-index:7;width:8px;height:14px;border-radius:2px;pointer-events:none}
+#cart .stars button:disabled{opacity:1;cursor:default}
 </style>
 </head>
 <body>
@@ -704,7 +705,7 @@ $('charm').onclick=()=>{$('charm').hidden=true};
 let me=/iPhone|iPad/.test(navigator.userAgent)?'지섭':'수현';
 try{const v=localStorage.getItem('me');if(v==='수현'||v==='지섭')me=v}catch(e){}
 $('me').value=me;
-$('me').onchange=()=>{me=$('me').value;try{localStorage.setItem('me',me)}catch(e){}};
+$('me').onchange=()=>{me=$('me').value;setTimeout(()=>drawCart());try{localStorage.setItem('me',me)}catch(e){}};
 function openForm(kind,item,day){
   mode=kind;editing=item||null;armed=false;
   const form=$('form');form.reset();
@@ -974,7 +975,8 @@ const cartDoc=id=>db.collection('cart').doc(id);
 function cartSet(item,change){const {id,...data}=item;Object.assign(item,change);return cartDoc(id).set({...data,...change}).catch(fail)}
 function starRow(key,label,n,set){
   const row=el('div',null,'stars '+key);row.append(el('em',label));
-  for(let k=1;k<=5;k++){const b=el('button',null,k<=n?'on':'');b.type='button';b.innerHTML=k<=n?STAR_ON:STAR_OFF;b.setAttribute('aria-label',label+' 중요도 '+k+'점');b.setAttribute('aria-pressed',k===n);b.onclick=()=>set(k===n?0:k,b);row.append(b)}
+  for(let k=1;k<=5;k++){const b=el('button',null,k<=n?'on':'');b.type='button';b.innerHTML=k<=n?STAR_ON:STAR_OFF;b.setAttribute('aria-label',label+' 중요도 '+k+'점');b.setAttribute('aria-pressed',k===n);if(set)b.onclick=()=>set(k===n?0:k,b);else b.disabled=true;
+    row.append(b)}
   return row;
 }
 function drawCart(){
@@ -985,7 +987,7 @@ function drawCart(){
     const li=el('li',null,i.done?'done':''),check=el('button',i.done?'✓':'','check'),box=el('div');
     check.type='button';check.setAttribute('aria-label',i.name+' 샀음');check.setAttribute('aria-pressed',!!i.done);
     check.onclick=()=>cartSet(i,{done:!i.done});
-    RATERS.forEach(([key,label])=>box.append(starRow(key,label,i[key]||0,(n,btn)=>{
+    RATERS.forEach(([key,label])=>box.append(starRow(key,label,i[key]||0,label!==me?null:(n,btn)=>{
       const was=i.su===5&&i.ji===5;
       if(n)starPop(btn);
       cartSet(i,{[key]:n});drawCart();
