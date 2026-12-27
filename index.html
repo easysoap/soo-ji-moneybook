@@ -260,6 +260,7 @@ details[open] summary::after{transform:rotate(225deg)}
 /* centred iPhone-style card; the friends peek out from behind its left side */
 #editForm{position:relative;width:min(240px,calc(100vw - 150px));margin:auto;box-sizing:border-box;padding:18px 0 8px;color:#111;text-align:center;border-radius:20px;background:#f2f2f7}
 #editForm img{position:absolute;z-index:-1;right:calc(100% - 40px);top:14px;width:108px;height:auto;pointer-events:none}
+#editForm img.paws{z-index:2;right:auto;left:-5px;width:19.4px}
 #editForm .group{margin:0 18px;background:#fff;border-radius:12px;overflow:hidden}
 #cartEdit #editForm input{display:block;width:100%;box-sizing:border-box;height:46px;margin:0;padding:0 14px;font-size:16px;text-align:left;color:#111;background:none;border:0;border-radius:0;box-shadow:none;outline:0}
 #cartEdit #editForm #editUrl{border-top:1px solid #e5e5ea;margin-left:14px;width:calc(100% - 14px);padding-left:0}
@@ -268,7 +269,7 @@ details[open] summary::after{transform:rotate(225deg)}
 #editForm .btns{display:flex;justify-content:space-between;margin:2px 18px 0}
 #cartEdit #editForm .btns button{height:40px;min-height:40px;padding:0 6px;background:none;font-size:15px;font-weight:400}
 #cartEdit #editForm #editCancel{color:#007aff}#cartEdit #editForm #editDel{color:#ff3b30}
-@media(prefers-reduced-motion:no-preference){#editForm img{animation:peekOut .7s .25s cubic-bezier(.3,1.6,.5,1) both}@keyframes peekOut{from{transform:translateX(68px)}}}
+@media(prefers-reduced-motion:no-preference){#editForm img{animation:peekOut .7s .25s cubic-bezier(.3,1.6,.5,1) both}#editForm img.paws{animation:pawIn .2s .7s ease-out both}@keyframes peekOut{from{transform:translateX(68px)}}@keyframes pawIn{from{opacity:0;transform:translateX(-6px)}}}
 html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #cartList,#cartEdit{overscroll-behavior:contain}
 </style>
@@ -370,7 +371,7 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
   <form id="cartForm" autocomplete="off"><div class="box"><div class="fields"><input id="cartName" maxlength="30" placeholder="뭐 살까?" aria-label="살 것" required autocomplete="off"></div><button id="cartAdd" aria-label="추가" disabled>↑</button></div></form>
 </div></div>
 <div id="cartEdit" hidden><form id="editForm" autocomplete="off">
-  <img src="peekers.png" alt="나무 옆에서 빼꼼 내다보는 치이카와 친구들">
+  <img src="peekers.png" alt="나무 옆에서 빼꼼 내다보는 치이카와 친구들"><img class="paws" src="paws.png" alt="">
   <div class="group"><input id="editName" maxlength="30" placeholder="항목 이름" aria-label="항목 이름" required><input id="editUrl" inputmode="url" placeholder="링크" aria-label="링크"></div>
   <button id="editSave">저장</button>
   <div class="btns"><button type="button" id="editCancel">취소</button><button type="button" id="editDel">삭제</button></div>
