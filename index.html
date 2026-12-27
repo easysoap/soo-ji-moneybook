@@ -255,6 +255,14 @@ details[open] summary::after{transform:rotate(225deg)}
 #cart #cartForm #cartAdd:disabled{opacity:.3}
 #cartForm .box:focus-within{border-color:#111}
 .golink{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-left:6px;vertical-align:middle;border-radius:10px;background:#e8f1ff;font-size:14px;text-decoration:none}
+#cartList li{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cartEdit{position:fixed;inset:0;z-index:5;background:#14181c73;display:flex;align-items:flex-end;justify-content:center}#cartEdit[hidden]{display:none}
+#editForm{width:min(100%,480px);box-sizing:border-box;background:#fff;color:#111;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+#cartEdit #editForm input{display:block;width:100%;box-sizing:border-box;height:50px;margin:0 0 10px;padding:0 16px;font-size:16px;background:#fff;border:1.5px solid #dcdce2;border-radius:16px;outline:0}
+#cartEdit #editForm input:focus{border-color:#111}
+#editForm .btns{display:flex;gap:8px;margin-top:4px}
+#cartEdit #editForm button{height:48px;min-height:48px;margin:0;border:0;border-radius:16px;background:#f4f4f5;color:#111;font:600 15px inherit;font-family:inherit;padding:0 14px}
+#cartEdit #editForm #editDel{color:#d33}#cartEdit #editForm #editCancel{margin-left:auto}#cartEdit #editForm #editSave{background:#111;color:#fff;padding:0 24px}
 </style>
 </head>
 <body>
@@ -353,6 +361,11 @@ details[open] summary::after{transform:rotate(225deg)}
   <button type="button" class="soft" id="cartClear" hidden>산 것 지우기</button>
   <form id="cartForm" autocomplete="off"><div class="box"><div class="fields"><input id="cartName" maxlength="30" placeholder="뭐 살까?" aria-label="살 것" required autocomplete="off"><input id="cartUrl" inputmode="url" placeholder="링크" aria-label="링크" autocomplete="off"></div><button id="cartAdd" aria-label="추가" disabled>↑</button></div></form>
 </div></div>
+<div id="cartEdit" hidden><form id="editForm" autocomplete="off">
+  <input id="editName" maxlength="30" placeholder="항목 이름" aria-label="항목 이름" required>
+  <input id="editUrl" inputmode="url" placeholder="링크" aria-label="링크">
+  <div class="btns"><button type="button" id="editDel">삭제</button><button type="button" id="editCancel">취소</button><button id="editSave">저장</button></div>
+</form></div>
 <div id="both" role="status" hidden><div><img src="both5.png" alt="돈을 들고 눈을 반짝이는 치이카와"><b>둘 다 5점! 완전 사야 해!</b></div></div>
 <div id="sheet" hidden>
   <form id="form">
@@ -995,7 +1008,7 @@ function drawCart(){
     })));
     const name=el('span',i.name,'name');
     if(/^https?:\/\//i.test(i.url||'')){const a=el('a','🔗','golink');a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',i.name+' 링크 열기');name.append(a)}
-    li.append(check,name,box);li.dataset.id=i.id;return li}));
+    li.append(check,name,box);li.dataset.id=i.id;holdToEdit(li,i.id);return li}));
   // rows slide to their new places
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('cartList').querySelectorAll('li[data-id]').forEach(li=>{const d=before[li.dataset.id]-li.getBoundingClientRect().top;if(d)li.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:450,easing:'ease-out'})});
   if(!list.length)$('cartList').append(el('li','살 것이 생기면 아래에 적어 주세요.','sub'));
@@ -1004,11 +1017,43 @@ function drawCart(){
 }
 $('cartBtn').onclick=()=>{clearTimeout(cartHold);cartHold=0;drawCart();$('cart').hidden=false};
 $('both').onclick=()=>{$('both').hidden=true};
-$('cartClose').onclick=()=>{$('cart').hidden=true};
+$('cartClose').onclick=()=>{closeEdit();$('cart').hidden=true};
 $('cartClear').onclick=()=>cart.filter(i=>i.done).forEach(i=>cartDoc(i.id).delete().catch(fail));
 // pull the address out of whatever a shop's share button copied
 function findUrl(text){const m=text.match(/(https?:\/\/|www\.)[^\s"'<>]+/i);return m?(/^www/i.test(m[0])?'https://':'')+m[0]:''}
 $('cartUrl').oninput=()=>$('cartUrl').setCustomValidity('');
+// press and hold a row to edit its name and link
+let editId=null,delArmed=false;
+function holdToEdit(li,id){
+  let timer=0,x=0,y=0;const stop=()=>{clearTimeout(timer);timer=0};
+  li.tabIndex=0;
+  li.onpointerdown=e=>{if(e.target.closest('button,a'))return;x=e.clientX;y=e.clientY;stop();timer=setTimeout(()=>openEdit(id),500)};
+  li.onpointermove=e=>{if(timer&&Math.hypot(e.clientX-x,e.clientY-y)>10)stop()};
+  li.onpointerup=li.onpointercancel=li.onpointerleave=stop;
+  li.oncontextmenu=e=>{if(!e.target.closest('button,a')){e.preventDefault();stop();openEdit(id)}};
+  li.onkeydown=e=>{if(e.key==='Enter'&&e.target===li)openEdit(id)};
+}
+function openEdit(id){
+  const i=cart.find(c=>c.id===id);if(!i||!$('cartEdit').hidden)return;
+  editId=id;delArmed=false;$('editDel').textContent='삭제';$('editName').value=i.name;$('editUrl').value=i.url||'';$('editUrl').setCustomValidity('');$('cartEdit').hidden=false;
+  if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+}
+const closeEdit=()=>{$('cartEdit').hidden=true;editId=null};
+// the finger that opened the panel may lift over the dimmed area, so only a fresh press closes it
+$('cartEdit').onpointerdown=e=>{if(e.target===$('cartEdit'))closeEdit()};
+$('editCancel').onclick=closeEdit;
+$('editUrl').oninput=()=>$('editUrl').setCustomValidity('');
+$('editForm').onsubmit=e=>{
+  e.preventDefault();const i=cart.find(c=>c.id===editId),name=$('editName').value.trim(),link=$('editUrl').value.trim(),url=link?findUrl(link):'';
+  if(!i){closeEdit();return}
+  if(!name)return;
+  if(link&&!url){$('editUrl').setCustomValidity('http로 시작하는 주소를 붙여 넣어 주세요.');$('editUrl').reportValidity();return}
+  cartSet(i,{name,url});closeEdit();drawCart();
+};
+$('editDel').onclick=()=>{
+  if(!delArmed){delArmed=true;$('editDel').textContent='한 번 더 누르면 삭제';return}
+  cartDoc(editId).delete().catch(fail);closeEdit();
+};
 $('cartForm').onsubmit=e=>{
   e.preventDefault();const name=$('cartName').value.trim();if(!name||!db)return;
   const item={name,su:0,ji:0,done:false,at:Date.now()};
