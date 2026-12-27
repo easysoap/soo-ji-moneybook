@@ -259,7 +259,7 @@ details[open] summary::after{transform:rotate(225deg)}
 #cartEdit{overflow:hidden auto;padding:12px;box-sizing:border-box}
 /* centred iPhone-style card; the friends peek out from behind its left side */
 #editForm{position:relative;width:min(240px,calc(100vw - 150px));margin:auto;box-sizing:border-box;padding:18px 0 8px;color:#111;text-align:center;border-radius:20px;background:#f2f2f7}
-#editForm img{position:absolute;right:calc(100% - 3px);top:14px;width:76px;height:auto;pointer-events:none}
+#editForm img{position:absolute;z-index:-1;right:calc(100% - 40px);top:14px;width:108px;height:auto;pointer-events:none}
 #editForm .group{margin:0 18px;background:#fff;border-radius:12px;overflow:hidden}
 #cartEdit #editForm input{display:block;width:100%;box-sizing:border-box;height:46px;margin:0;padding:0 14px;font-size:16px;text-align:left;color:#111;background:none;border:0;border-radius:0;box-shadow:none;outline:0}
 #cartEdit #editForm #editUrl{border-top:1px solid #e5e5ea;margin-left:14px;width:calc(100% - 14px);padding-left:0}
@@ -268,7 +268,7 @@ details[open] summary::after{transform:rotate(225deg)}
 #editForm .btns{display:flex;justify-content:space-between;margin:2px 18px 0}
 #cartEdit #editForm .btns button{height:40px;min-height:40px;padding:0 6px;background:none;font-size:15px;font-weight:400}
 #cartEdit #editForm #editCancel{color:#007aff}#cartEdit #editForm #editDel{color:#ff3b30}
-@media(prefers-reduced-motion:no-preference){#editForm{animation:pop .2s ease-out}#editForm img{animation:peekOut .65s .2s cubic-bezier(.3,1.5,.5,1) both}@keyframes peekOut{from{transform:translateX(70px);opacity:0}}}
+@media(prefers-reduced-motion:no-preference){#editForm img{animation:peekOut .7s .25s cubic-bezier(.3,1.6,.5,1) both}@keyframes peekOut{from{transform:translateX(68px)}}}
 html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #cartList,#cartEdit{overscroll-behavior:contain}
 </style>
