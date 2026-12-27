@@ -313,9 +313,12 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #cartList .meta{min-height:16px;line-height:16px}
 #cartList .shot{flex:none;margin:0}
 #cartList li{min-height:64px}
-#cartList .head .shot{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:20px;min-width:24px;min-height:20px;margin:0;padding:0;border-radius:6px;background:none;box-shadow:none;color:#a5a5ad;overflow:visible}
-#cartList .head .shot svg{width:14px;height:14px}
+#cartList .marks .shot{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:20px;min-width:24px;min-height:20px;margin:0;padding:0;border-radius:6px;background:none;box-shadow:none;color:#a5a5ad;overflow:visible}
+#cartList .marks .shot svg{width:14px;height:14px}
 #editThumb{cursor:pointer}
+/* link and photo marks sit at the far right of the name column, level down the list */
+#cartList .marks{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto}
+#cartList .marks .golink,#cartList .marks .shot{width:24px;height:28px;min-width:24px;min-height:28px}
 </style>
 </head>
 <body>
@@ -1072,11 +1075,11 @@ function drawCart(){
       cartSet(i,{[key]:n});drawCart();
       if(!was&&i.su===5&&i.ji===5)bothFive();
     })));
-    const name=el('span',null,'name'),text=el('span',i.name,'title'),head=el('span',null,'head'),meta=el('span',null,'meta');head.append(text);
+    const name=el('span',null,'name'),text=el('span',i.name,'title'),head=el('span',null,'head'),meta=el('span',null,'meta'),marks=el('span',null,'marks');head.append(text);
     if(i.price>0)meta.append(el('em',i.price.toLocaleString('ko-KR')+'원','price'));
-    if(/^https?:\/\//i.test(i.url||'')){const a=el('a',null,'golink');a.innerHTML=LINK_ICON;a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',i.name+' 링크 열기');head.append(a)}
-    if(isPhoto(i.img)){const b=el('button',null,'shot');b.type='button';b.innerHTML=PHOTO_ICON;b.setAttribute('aria-label',i.name+' 사진 보기');b.onclick=()=>{$('viewImg').src=i.img;$('viewer').hidden=false};head.append(b)}
-    const words=el('span',null,'words');words.append(head);if(meta.childNodes.length)words.append(meta);name.append(words);
+    if(/^https?:\/\//i.test(i.url||'')){const a=el('a',null,'golink');a.innerHTML=LINK_ICON;a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',i.name+' 링크 열기');marks.append(a)}
+    if(isPhoto(i.img)){const b=el('button',null,'shot');b.type='button';b.innerHTML=PHOTO_ICON;b.setAttribute('aria-label',i.name+' 사진 보기');b.onclick=()=>{$('viewImg').src=i.img;$('viewer').hidden=false};marks.append(b)}
+    const words=el('span',null,'words');words.append(head);if(meta.childNodes.length)words.append(meta);name.append(words);if(marks.childNodes.length)name.append(marks);
     li.append(check,name,box);li.dataset.id=i.id;holdToEdit(li,i.id);return li}));
   // rows slide to their new places
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('cartList').querySelectorAll('li[data-id]').forEach(li=>{const d=before[li.dataset.id]-li.getBoundingClientRect().top;if(d)li.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:450,easing:'ease-out'})});
