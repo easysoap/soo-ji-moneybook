@@ -256,10 +256,11 @@ details[open] summary::after{transform:rotate(225deg)}
 .golink{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-left:6px;vertical-align:middle;border-radius:10px;background:#e8f1ff;font-size:14px;text-decoration:none}
 #cartList li{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cartEdit{position:fixed;inset:0;z-index:5;background:#14181c73;display:flex;align-items:center;justify-content:center;padding:24px}#cartEdit[hidden]{display:none}
-#cartEdit{overflow:hidden auto;padding:12px;box-sizing:border-box}
+#cartEdit{overflow:hidden auto;padding:110px 12px 12px;box-sizing:border-box}
 /* centred iPhone-style card; the friends peek out from behind its left side */
-#editForm{position:relative;width:min(208px,calc(100vw - 182px));margin:auto;box-sizing:border-box;padding:18px 0 8px;color:#111;text-align:center;border-radius:20px;background:#f2f2f7}
-#editForm img{position:absolute;z-index:1;right:calc(100% - 10.4px);top:26px;width:100px;height:auto;pointer-events:none}
+#editForm{position:relative;width:min(290px,calc(100vw - 40px));margin:auto;box-sizing:border-box;padding:18px 0 8px;color:#111;text-align:center;border-radius:20px;background:#f2f2f7}
+#editForm .friends{position:absolute;z-index:1;left:4px;right:4px;bottom:calc(100% - 6px);display:flex;justify-content:space-around;align-items:flex-end;pointer-events:none}
+#editForm .friends img{width:31%;max-width:88px;height:auto}
 #editForm .group{margin:0 18px;background:#fff;border-radius:12px;overflow:hidden}
 #cartEdit #editForm input{display:block;width:100%;box-sizing:border-box;height:46px;margin:0;padding:0 14px;font-size:16px;text-align:left;color:#111;background:none;border:0;border-radius:0;box-shadow:none;outline:0}
 #cartEdit #editForm #editUrl{border-top:1px solid #e5e5ea;margin-left:14px;width:calc(100% - 14px);padding-left:0}
@@ -268,7 +269,11 @@ details[open] summary::after{transform:rotate(225deg)}
 #editForm .btns{display:flex;justify-content:space-between;margin:2px 18px 0}
 #cartEdit #editForm .btns button{height:40px;min-height:40px;padding:0 6px;background:none;font-size:15px;font-weight:400}
 #cartEdit #editForm #editCancel{color:#007aff}#cartEdit #editForm #editDel{color:#ff3b30}
-@media(prefers-reduced-motion:no-preference){#editForm img{animation:peekOut .55s .15s ease-out both}@keyframes peekOut{from{transform:translateX(60px);clip-path:inset(0 60px 0 0)}to{transform:none;clip-path:inset(0)}}}
+@media(prefers-reduced-motion:no-preference){
+#editForm .friends img{animation:peekUp .65s cubic-bezier(.33,.8,.4,1) both}
+#editForm .friends img:nth-child(1){animation-delay:.2s}#editForm .friends img:nth-child(2){animation-delay:.6s}#editForm .friends img:nth-child(3){animation-delay:1s}
+@keyframes peekUp{0%{transform:translateY(100%);clip-path:inset(0 0 100% 0)}65%{transform:translateY(-6px);clip-path:inset(0)}82%{transform:translateY(2px)}100%{transform:none;clip-path:inset(0)}}
+}
 html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #cartList,#cartEdit{overscroll-behavior:contain}
 </style>
@@ -370,7 +375,7 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
   <form id="cartForm" autocomplete="off"><div class="box"><div class="fields"><input id="cartName" maxlength="30" placeholder="뭐 살까?" aria-label="살 것" required autocomplete="off"></div><button id="cartAdd" aria-label="추가" disabled>↑</button></div></form>
 </div></div>
 <div id="cartEdit" hidden><form id="editForm" autocomplete="off">
-  <img src="lean.png" alt="칸 옆에서 빼꼼 내다보는 치이카와 친구들">
+  <span class="friends" role="img" aria-label="팝업 위로 빼꼼 내다보는 치이카와 친구들"><img src="head1.png" alt=""><img src="head2.png" alt=""><img src="head3.png" alt=""></span>
   <div class="group"><input id="editName" maxlength="30" placeholder="항목 이름" aria-label="항목 이름" required><input id="editUrl" inputmode="url" placeholder="링크" aria-label="링크"></div>
   <button id="editSave">저장</button>
   <div class="btns"><button type="button" id="editCancel">취소</button><button type="button" id="editDel">삭제</button></div>
