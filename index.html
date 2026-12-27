@@ -942,7 +942,7 @@ function starPop(at){
   rings.forEach((e,i)=>e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{opacity:1,offset:.15},{transform:'translate(-50%,-50%) scale(2.8)',opacity:0}],{duration:650,delay:i*170,fill:'both',easing:'ease-out'}).onfinish=()=>e.remove());
 }
 let bothTimer=0;
-function bothFive(){$('both').hidden=false;clearTimeout(bothTimer);bothTimer=setTimeout(()=>{$('both').hidden=true},3200);fanfareSound();confetti()}
+function bothFive(){$('both').hidden=false;clearTimeout(bothTimer);bothTimer=setTimeout(()=>{$('both').hidden=true},3200);confetti()}
 // paper pieces fired from both bottom corners, then one burst from above
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -955,19 +955,7 @@ function confetti(){
   for(let i=0;i<70;i++){const left=i%2,reach=W*(.15+Math.random()*.75);piece(left?0:W,H*.9,left?reach:-reach,-H*(.35+Math.random()*.5),H*(.3+Math.random()*.3),(i%3)*60)}
   for(let i=0;i<30;i++){const a=Math.random()*6.28,d=60+Math.random()*W*.4;piece(W/2,H*.28,Math.cos(a)*d,Math.sin(a)*d*.7,H*.4,550)}
 }
-// short "ta-da-da-daaa", made in the browser
-let audio=null;
-function fanfareSound(){
-  try{
-    audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
-    const t=audio.currentTime;
-    [[523,0,.12],[523,.13,.12],[523,.26,.12],[659,.39,.2],[784,.6,.55],[1047,.6,.55]].forEach(([f,at,len])=>{
-      const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=f;
-      g.gain.setValueAtTime(.0001,t+at);g.gain.exponentialRampToValueAtTime(.16,t+at+.02);g.gain.exponentialRampToValueAtTime(.0001,t+at+len);
-      o.connect(g).connect(audio.destination);o.start(t+at);o.stop(t+at+len+.05);
-    });
-  }catch(e){}
-}
+
 let cart=[],cartOrder=[];
 function sortCart(){const total=i=>(i.su||0)+(i.ji||0);cartOrder=[...cart].sort((a,b)=>!!a.done-!!b.done||total(b)-total(a)||(a.at||0)-(b.at||0)).map(i=>i.id)}
 const cartDoc=id=>db.collection('cart').doc(id);
