@@ -293,6 +293,15 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #cart,#cart *,#cartEdit,#cartEdit *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #cart input,#cartEdit input,#cartEdit #editUrl,#cartEdit #editUrl *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #cart img,#cartEdit img{-webkit-user-drag:none}
+/* one calm line per item: photo, name, then price and a small link mark */
+#cartList .name{display:flex;align-items:center;gap:10px}
+#cartList .words{min-width:0;display:flex;flex-direction:column;gap:1px}
+#cartList .meta{display:flex;align-items:center;gap:2px;min-height:18px}
+#cartList .price{margin:0 4px 0 0;font-size:12px;color:#8e8e93;font-variant-numeric:tabular-nums}
+#cartList .golink{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:-4px 0;padding:0;border:0;border-radius:8px;background:none;color:#8e8e93;text-decoration:none}
+#cartList .golink:active{background:#f2f2f7}
+#cartList .shot{width:36px;height:36px;min-width:36px;min-height:36px;margin:0;border-radius:9px;box-shadow:0 0 0 1px #0000000f}
+#cartList li.done .meta{opacity:.5}
 </style>
 </head>
 <body>
@@ -1030,6 +1039,7 @@ function showAdded(){
   const b=box.getBoundingClientRect(),r=li.getBoundingClientRect(),d=r.bottom>b.bottom?r.bottom-b.bottom:r.top<b.top?r.top-b.top:0;
   if(d)box.scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
+const LINK_ICON='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.400 0l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.200 1.200"/><path d="M14 10a4.500 4.500 0 0 0-6.400 0l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.200-1.200"/></svg>';
 function drawCart(){
   // always by total stars; right after a tap, wait a moment so the star can hop first
   if(!cartHold)sortCart();
@@ -1047,10 +1057,11 @@ function drawCart(){
       cartSet(i,{[key]:n});drawCart();
       if(!was&&i.su===5&&i.ji===5)bothFive();
     })));
-    const name=el('span',i.name,'name');
-    if(/^https?:\/\//i.test(i.url||'')){const a=el('a','🔗','golink');a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',i.name+' 링크 열기');name.append(a)}
+    const name=el('span',null,'name'),text=el('span',i.name,'title'),meta=el('span',null,'meta');
+    if(i.price>0)meta.append(el('em',i.price.toLocaleString('ko-KR')+'원','price'));
+    if(/^https?:\/\//i.test(i.url||'')){const a=el('a',null,'golink');a.innerHTML=LINK_ICON;a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',i.name+' 링크 열기');meta.append(a)}
     if(isPhoto(i.img)||isPicLink(i.url)){const b=el('button',null,'shot'),pic=el('img');b.type='button';b.setAttribute('aria-label',i.name+' 사진 보기');pic.src=isPhoto(i.img)?i.img:i.url;pic.alt='';pic.onerror=()=>b.remove();b.append(pic);b.onclick=()=>{$('viewImg').src=i.img||i.url;$('viewer').hidden=false};name.append(b)}
-    if(i.price>0)name.append(el('em',i.price.toLocaleString('ko-KR')+'원','price'));
+    const words=el('span',null,'words');words.append(text);if(meta.childNodes.length)words.append(meta);name.append(words);
     li.append(check,name,box);li.dataset.id=i.id;holdToEdit(li,i.id);return li}));
   // rows slide to their new places
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('cartList').querySelectorAll('li[data-id]').forEach(li=>{const d=before[li.dataset.id]-li.getBoundingClientRect().top;if(d)li.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:450,easing:'ease-out'})});
