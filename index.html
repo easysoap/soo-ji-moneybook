@@ -249,15 +249,15 @@ details[open] summary::after{transform:rotate(225deg)}
 #cartForm .fields{flex:1;min-width:0}
 #cart #cartForm input{display:block;width:100%;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0}
 #cart #cartForm #cartName{height:46px;min-height:0;font-size:17px;font-weight:600}
-#cart #cartForm #cartUrl{height:36px;min-height:0;font-size:16px;color:#2563c9;border-top:1px solid #eeeef1}
 #cart #cartForm input::placeholder{color:#a5a5ad;font-weight:400}
 #cart #cartForm #cartAdd{flex:none;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#111;color:#fff;font-size:21px}
 #cart #cartForm #cartAdd:disabled{opacity:.3}
 #cartForm .box:focus-within{border-color:#111}
 .golink{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-left:6px;vertical-align:middle;border-radius:10px;background:#e8f1ff;font-size:14px;text-decoration:none}
 #cartList li{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#cartEdit{position:fixed;inset:0;z-index:5;background:#14181c73;display:flex;align-items:flex-end;justify-content:center}#cartEdit[hidden]{display:none}
-#editForm{width:min(100%,480px);box-sizing:border-box;background:#fff;color:#111;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+#cartEdit{position:fixed;inset:0;z-index:5;background:#14181c73;display:flex;align-items:center;justify-content:center;padding:24px}#cartEdit[hidden]{display:none}
+#editForm{width:min(100%,340px);box-sizing:border-box;background:#fff;color:#111;border-radius:26px;padding:18px}
+@media(prefers-reduced-motion:no-preference){#editForm{animation:pop .2s ease-out}}
 #cartEdit #editForm input{display:block;width:100%;box-sizing:border-box;height:50px;margin:0 0 10px;padding:0 16px;font-size:16px;background:#fff;border:1.5px solid #dcdce2;border-radius:16px;outline:0}
 #cartEdit #editForm input:focus{border-color:#111}
 #editForm .btns{display:flex;gap:8px;margin-top:4px}
@@ -359,11 +359,11 @@ details[open] summary::after{transform:rotate(225deg)}
   <div class="row"><h2>장바구니</h2><button type="button" class="plain" id="cartClose">닫기</button></div>
   <ul id="cartList"></ul>
   <button type="button" class="soft" id="cartClear" hidden>산 것 지우기</button>
-  <form id="cartForm" autocomplete="off"><div class="box"><div class="fields"><input id="cartName" maxlength="30" placeholder="뭐 살까?" aria-label="살 것" required autocomplete="off"><input id="cartUrl" inputmode="url" placeholder="링크" aria-label="링크" autocomplete="off"></div><button id="cartAdd" aria-label="추가" disabled>↑</button></div></form>
+  <form id="cartForm" autocomplete="off"><div class="box"><div class="fields"><input id="cartName" maxlength="30" placeholder="뭐 살까?" aria-label="살 것" required autocomplete="off"></div><button id="cartAdd" aria-label="추가" disabled>↑</button></div></form>
 </div></div>
 <div id="cartEdit" hidden><form id="editForm" autocomplete="off">
   <input id="editName" maxlength="30" placeholder="항목 이름" aria-label="항목 이름" required>
-  <input id="editUrl" inputmode="url" placeholder="링크" aria-label="링크">
+  <input id="editUrl" inputmode="url" placeholder="링크 붙여넣기" aria-label="링크">
   <div class="btns"><button type="button" id="editDel">삭제</button><button type="button" id="editCancel">취소</button><button id="editSave">저장</button></div>
 </form></div>
 <div id="both" role="status" hidden><div><img src="both5.png" alt="돈을 들고 눈을 반짝이는 치이카와"><b>둘 다 5점! 완전 사야 해!</b></div></div>
@@ -1021,7 +1021,6 @@ $('cartClose').onclick=()=>{closeEdit();$('cart').hidden=true};
 $('cartClear').onclick=()=>cart.filter(i=>i.done).forEach(i=>cartDoc(i.id).delete().catch(fail));
 // pull the address out of whatever a shop's share button copied
 function findUrl(text){const m=text.match(/(https?:\/\/|www\.)[^\s"'<>]+/i);return m?(/^www/i.test(m[0])?'https://':'')+m[0]:''}
-$('cartUrl').oninput=()=>$('cartUrl').setCustomValidity('');
 // press and hold a row to edit its name and link
 let editId=null,delArmed=false;
 function holdToEdit(li,id){
@@ -1057,10 +1056,8 @@ $('editDel').onclick=()=>{
 $('cartForm').onsubmit=e=>{
   e.preventDefault();const name=$('cartName').value.trim();if(!name||!db)return;
   const item={name,su:0,ji:0,done:false,at:Date.now()};
-  const link=$('cartUrl').value.trim();
-  if(link){item.url=findUrl(link);if(!item.url){$('cartUrl').setCustomValidity('http로 시작하는 주소를 붙여 넣어 주세요.');$('cartUrl').reportValidity();return}}
   cartDoc(Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set(item).catch(fail);
-  $('cartName').value='';$('cartUrl').value='';
+  $('cartName').value='';
 };
 
 (async()=>{
