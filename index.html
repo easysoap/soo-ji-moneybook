@@ -232,8 +232,6 @@ details[open] summary::after{transform:rotate(225deg)}
 .stars{display:flex;align-items:center;justify-content:flex-end}.stars em{font-style:normal;font-size:12px;color:#888;margin-right:4px}
 #cart .stars button{width:24px;min-width:0;min-height:30px;height:30px;padding:0;margin:0;border:0;border-radius:0;background:none;color:#dddde2;font-size:19px;line-height:1}
 #cart .stars.su button.on{color:#ff8fab}#cart .stars.ji button.on{color:#5aaee0}
-#cartForm{border-top:1px solid #eee;padding-top:10px}#cartForm .line{display:flex;gap:8px}
-#cartName{flex:1;min-width:0;margin:0}#cart #cartAdd{width:52px;min-width:52px;margin:0;padding:0;border:0;border-radius:16px;background:#111;color:#fff;font-size:22px}#cart #cartAdd:disabled{opacity:.3}
 #cart .stars button{width:23px;height:30px;display:flex;align-items:center;justify-content:center}
 .stars button svg{width:20px;height:20px;overflow:visible;pointer-events:none}
 .starfx{position:fixed;z-index:6;pointer-events:none;width:20px;height:20px}.starfx svg{width:100%;height:100%;overflow:visible}
@@ -246,6 +244,17 @@ details[open] summary::after{transform:rotate(225deg)}
 @keyframes bothUp{from{transform:translateY(60vh) rotate(-20deg)}}@keyframes bothTag{from{transform:scale(0)}}}
 .confetti{position:fixed;z-index:7;width:8px;height:14px;border-radius:2px;pointer-events:none}
 #cart .stars button:disabled{opacity:1;cursor:default}
+#cartForm{padding-top:8px}
+#cartForm .box{display:flex;align-items:center;gap:10px;background:#f4f4f5;border-radius:24px;padding:4px 10px 4px 18px}
+#cartForm .fields{flex:1;min-width:0}
+#cart #cartForm input{display:block;width:100%;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0}
+#cart #cartForm #cartName{height:46px;min-height:0;font-size:17px;font-weight:600}
+#cart #cartForm #cartUrl{height:36px;min-height:0;font-size:16px;color:#2563c9;border-top:1px solid #e2e2e7}
+#cart #cartForm input::placeholder{color:#a5a5ad;font-weight:400}
+#cart #cartForm #cartAdd{flex:none;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#111;color:#fff;font-size:21px}
+#cart #cartForm #cartAdd:disabled{opacity:.3}
+#cartForm .box:focus-within{background:#efeff2}
+.golink{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-left:6px;vertical-align:middle;border-radius:10px;background:#e8f1ff;font-size:14px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -342,7 +351,7 @@ details[open] summary::after{transform:rotate(225deg)}
   <div class="row"><h2>장바구니</h2><button type="button" class="plain" id="cartClose">닫기</button></div>
   <ul id="cartList"></ul>
   <button type="button" class="soft" id="cartClear" hidden>산 것 지우기</button>
-  <form id="cartForm" autocomplete="off"><div class="line"><input id="cartName" maxlength="30" placeholder="살 것 입력 (예: 휴지)" aria-label="살 것" required><button id="cartAdd" aria-label="추가" disabled>↑</button></div></form>
+  <form id="cartForm" autocomplete="off"><div class="box"><div class="fields"><input id="cartName" maxlength="30" placeholder="뭐 살까?" aria-label="살 것" required autocomplete="off"><input id="cartUrl" inputmode="url" placeholder="링크 (선택)" aria-label="링크 (선택)" autocomplete="off"></div><button id="cartAdd" aria-label="추가" disabled>↑</button></div></form>
 </div></div>
 <div id="both" role="status" hidden><div><img src="both5.png" alt="돈을 들고 눈을 반짝이는 치이카와"><b>둘 다 5점! 완전 사야 해!</b></div></div>
 <div id="sheet" hidden>
@@ -984,7 +993,9 @@ function drawCart(){
       cartSet(i,{[key]:n});drawCart();
       if(!was&&i.su===5&&i.ji===5)bothFive();
     })));
-    li.append(check,el('span',i.name,'name'),box);li.dataset.id=i.id;return li}));
+    const name=el('span',i.name,'name');
+    if(/^https?:\/\//i.test(i.url||'')){const a=el('a','🔗','golink');a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',i.name+' 링크 열기');name.append(a)}
+    li.append(check,name,box);li.dataset.id=i.id;return li}));
   // rows slide to their new places
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('cartList').querySelectorAll('li[data-id]').forEach(li=>{const d=before[li.dataset.id]-li.getBoundingClientRect().top;if(d)li.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:450,easing:'ease-out'})});
   if(!list.length)$('cartList').append(el('li','살 것이 생기면 아래에 적어 주세요.','sub'));
@@ -995,11 +1006,16 @@ $('cartBtn').onclick=()=>{clearTimeout(cartHold);cartHold=0;drawCart();$('cart')
 $('both').onclick=()=>{$('both').hidden=true};
 $('cartClose').onclick=()=>{$('cart').hidden=true};
 $('cartClear').onclick=()=>cart.filter(i=>i.done).forEach(i=>cartDoc(i.id).delete().catch(fail));
+// pull the address out of whatever a shop's share button copied
+function findUrl(text){const m=text.match(/(https?:\/\/|www\.)[^\s"'<>]+/i);return m?(/^www/i.test(m[0])?'https://':'')+m[0]:''}
+$('cartUrl').oninput=()=>$('cartUrl').setCustomValidity('');
 $('cartForm').onsubmit=e=>{
   e.preventDefault();const name=$('cartName').value.trim();if(!name||!db)return;
   const item={name,su:0,ji:0,done:false,at:Date.now()};
+  const link=$('cartUrl').value.trim();
+  if(link){item.url=findUrl(link);if(!item.url){$('cartUrl').setCustomValidity('http로 시작하는 주소를 붙여 넣어 주세요.');$('cartUrl').reportValidity();return}}
   cartDoc(Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set(item).catch(fail);
-  $('cartName').value='';
+  $('cartName').value='';$('cartUrl').value='';
 };
 
 (async()=>{
