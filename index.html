@@ -264,12 +264,14 @@ background:linear-gradient(#b98776,#b98776) 9px 46px/4px 62px no-repeat,linear-g
 #editForm .leaves i{position:absolute;top:-30px;width:74px;height:56px;border-radius:50%;background:#a9d3a0;border:4px solid #5a342a;box-sizing:border-box}
 #editForm .leaves i:nth-child(1){left:-22px;top:-20px;width:64px;height:50px}#editForm .leaves i:nth-child(2){left:24px;top:-38px}#editForm .leaves i:nth-child(3){left:88px;top:-30px}#editForm .leaves i:nth-child(4){right:24px;top:-40px}#editForm .leaves i:nth-child(5){right:-22px;top:-20px;width:64px;height:50px}
 #editForm h3{position:relative;margin:0 0 10px;padding-top:6px;font-size:17px}
-#editForm .group{margin:0 20px;background:#fffaf5;border:2.5px solid #5a342a;border-radius:14px;overflow:hidden}
-#cartEdit #editForm input{display:block;width:100%;box-sizing:border-box;height:46px;margin:0;padding:0 13px;font-size:16px;text-align:left;color:#4a2a22;background:none;border:0;border-radius:0;box-shadow:none;outline:0}
-#cartEdit #editForm #editUrl{border-top:2px dashed #d9b3a4}
-#cartEdit #editForm button{min-height:44px;height:44px;margin:0;padding:0;box-sizing:border-box;border:2.5px solid #5a342a;border-radius:14px;background:#fffaf5;color:#4a2a22;font-family:inherit;font-size:16px;font-weight:600}
-#cartEdit #editForm #editDel{display:block;width:calc(100% - 40px);margin:10px 20px;color:#d8453a}
-#editForm .btns{display:flex;gap:8px;margin:0 20px}#cartEdit #editForm .btns button{flex:1}#cartEdit #editForm #editSave{background:#a9d3a0;font-weight:800}
+#editForm .group{margin:0 18px;background:#fff;border-radius:12px;overflow:hidden}
+#cartEdit #editForm input{display:block;width:100%;box-sizing:border-box;height:46px;margin:0;padding:0 14px;font-size:16px;text-align:left;color:#111;background:none;border:0;border-radius:0;box-shadow:none;outline:0}
+#cartEdit #editForm #editUrl{border-top:1px solid #e5e5ea;margin-left:14px;width:calc(100% - 14px);padding-left:0}
+#cartEdit #editForm button{margin:0;border:0;box-shadow:none;font-family:-apple-system,BlinkMacSystemFont,inherit}
+#cartEdit #editForm #editSave{display:block;width:calc(100% - 36px);height:52px;min-height:52px;margin:14px 18px 0;padding:0;border-radius:14px;background:#007aff;color:#fff;font-size:17px;font-weight:600}
+#editForm .btns{display:flex;justify-content:space-between;margin:2px 18px 0}
+#cartEdit #editForm .btns button{height:40px;min-height:40px;padding:0 6px;background:none;font-size:15px;font-weight:400}
+#cartEdit #editForm #editCancel{color:#007aff}#cartEdit #editForm #editDel{color:#ff3b30}
 @media(prefers-reduced-motion:no-preference){#editForm{animation:pop .2s ease-out}#editForm img{animation:peekOut .65s .2s cubic-bezier(.3,1.5,.5,1) both}@keyframes peekOut{from{transform:translateX(70px);opacity:0}}}
 html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #cartList,#cartEdit{overscroll-behavior:contain}
@@ -375,8 +377,8 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
   <img src="peekers.png" alt="나무 옆에서 빼꼼 내다보는 치이카와 친구들"><span class="leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
   <h3>항목 편집</h3>
   <div class="group"><input id="editName" maxlength="30" placeholder="항목 이름" aria-label="항목 이름" required><input id="editUrl" inputmode="url" placeholder="링크" aria-label="링크"></div>
-  <button type="button" id="editDel">삭제</button>
-  <div class="btns"><button type="button" id="editCancel">취소</button><button id="editSave">저장</button></div>
+  <button id="editSave">저장</button>
+  <div class="btns"><button type="button" id="editCancel">취소</button><button type="button" id="editDel">삭제</button></div>
 </form></div>
 <div id="both" role="status" hidden><div><img src="both5.png" alt="돈을 들고 눈을 반짝이는 치이카와"><b>둘 다 5점! 완전 사야 해!</b></div></div>
 <div id="sheet" hidden>
