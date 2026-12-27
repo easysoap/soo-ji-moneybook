@@ -263,7 +263,6 @@ details[open] summary::after{transform:rotate(225deg)}
 #editForm .friends img{width:31%;max-width:88px;height:auto}
 #editForm .group{margin:0 18px;background:#fff;border-radius:12px;overflow:hidden}
 #cartEdit #editForm input{display:block;width:100%;box-sizing:border-box;height:46px;margin:0;padding:0 14px;font-size:16px;text-align:left;color:#111;background:none;border:0;border-radius:0;box-shadow:none;outline:0}
-#cartEdit #editForm #editUrl{border-top:1px solid #e5e5ea;margin-left:14px;width:calc(100% - 14px);padding-left:0}
 #cartEdit #editForm button{margin:0;border:0;box-shadow:none;font-family:-apple-system,BlinkMacSystemFont,inherit}
 #cartEdit #editForm #editSave{display:block;width:calc(100% - 36px);height:44px;min-height:44px;margin:12px 18px 0;padding:0;border-radius:12px;background:#007aff;color:#fff;font-size:16px;font-weight:600}
 #editForm .btns{display:flex;justify-content:space-between;margin:2px 18px 0}
@@ -276,9 +275,6 @@ details[open] summary::after{transform:rotate(225deg)}
 }
 html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #cartList,#cartEdit{overscroll-behavior:contain}
-#editForm .photo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-left:14px;padding:0 10px 0 0;border-top:1px solid #e5e5ea;min-height:46px}
-#cartEdit #editForm #editPaste{margin-left:auto;height:46px;min-height:46px;padding:0 4px;background:none;color:#007aff;font-size:16px;font-weight:400}#editPaste[hidden]{display:none!important}
-#cartEdit #editForm #editPick{height:46px;min-height:46px;padding:0;background:none;color:#007aff;font-size:16px;font-weight:400;text-align:left}
 #editShot{display:flex;align-items:center;gap:4px;margin:6px 0}#editShot[hidden]{display:none}
 #editThumb{width:52px;height:52px;object-fit:cover;border-radius:10px}
 #cartEdit #editForm #editImgDel{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;background:none;color:#8e8e93;font-size:15px}
@@ -287,9 +283,12 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #viewer{position:fixed;inset:0;z-index:6;background:#000e;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}#viewer[hidden]{display:none}
 #viewer img{max-width:100%;max-height:100%;border-radius:12px}
 #cartEdit #editForm #editPrice{border-top:1px solid #e5e5ea;margin-left:14px;width:calc(100% - 14px);padding-left:0}
-#editForm .photo button{white-space:nowrap}
 #cartList .price{margin-left:6px;font-style:normal;font-size:12px;color:#9a9aa2;white-space:nowrap;vertical-align:middle}
 #cartTotal{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 2px;padding-top:8px;font-size:13px;color:#8a8a92}#cartTotal[hidden]{display:none}#cartTotal b{font-size:19px;color:#111}
+#editForm .linkrow{display:flex;align-items:center;gap:6px;margin-left:14px;border-top:1px solid #e5e5ea;padding-right:8px;min-height:46px}
+#editUrl{flex:1;min-width:0;padding:12px 0;font-size:16px;line-height:22px;color:#111;text-align:left;white-space:nowrap;overflow:hidden;outline:0;-webkit-user-select:text;user-select:text}
+#editUrl:empty::before{content:attr(data-ph);color:#8e8e93;pointer-events:none}
+#linkErr{margin:6px 18px 0;font-size:12px;color:#ff3b30}#linkErr[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -389,11 +388,10 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
   <p id="cartTotal" hidden></p>
   <form id="cartForm" autocomplete="off"><div class="box"><div class="fields"><input id="cartName" maxlength="30" placeholder="뭐 살까?" aria-label="살 것" required autocomplete="off"></div><button id="cartAdd" aria-label="추가" disabled>↑</button></div></form>
 </div></div>
-<input type="file" id="editFile" accept="image/*" hidden>
 <div id="viewer" hidden role="dialog" aria-label="첨부 사진"><img id="viewImg" alt="첨부 사진"></div>
 <div id="cartEdit" hidden><form id="editForm" autocomplete="off">
   <span class="friends" role="img" aria-label="팝업 위로 빼꼼 내다보는 치이카와 친구들"><img src="hq1.png" alt=""><img src="hq2.png" alt=""><img src="hq3.png" alt=""></span>
-  <div class="group"><input id="editName" maxlength="30" placeholder="항목 이름" aria-label="항목 이름" required><input id="editUrl" inputmode="url" placeholder="링크 · 사진 붙여넣기" aria-label="링크"><input id="editPrice" inputmode="numeric" maxlength="11" placeholder="가격" aria-label="가격"><div class="photo"><button type="button" id="editPick">사진 추가</button><button type="button" id="editPaste" hidden>붙여넣기</button><span id="editShot" hidden><img id="editThumb" alt="첨부한 사진"><button type="button" id="editImgDel" aria-label="사진 빼기">✕</button></span></div></div>
+  <div class="group"><input id="editName" maxlength="30" placeholder="항목 이름" aria-label="항목 이름" required><div class="linkrow"><div id="editUrl" contenteditable="true" role="textbox" inputmode="url" aria-label="링크" data-ph="링크"></div><span id="editShot" hidden><img id="editThumb" alt="첨부한 사진"><button type="button" id="editImgDel" aria-label="사진 빼기">✕</button></span></div><p id="linkErr" hidden></p><input id="editPrice" inputmode="numeric" maxlength="11" placeholder="가격" aria-label="가격"></div>
   <button id="editSave">저장</button>
   <div class="btns"><button type="button" id="editCancel">취소</button><button type="button" id="editDel">삭제</button></div>
 </form></div>
@@ -1084,14 +1082,14 @@ function holdToEdit(li,id){
 }
 function openEdit(id){
   const i=cart.find(c=>c.id===id);if(!i||!$('cartEdit').hidden)return;
-  editId=id;delArmed=false;$('editDel').textContent='삭제';$('editName').value=i.name;$('editUrl').value=i.url||'';showPrice(i.price);showPhoto(isPhoto(i.img)?i.img:'');$('editPaste').textContent='붙여넣기';$('editSave').disabled=false;$('editUrl').setCustomValidity('');$('cartEdit').hidden=false;
+  editId=id;delArmed=false;$('editDel').textContent='삭제';$('editName').value=i.name;$('editUrl').value=i.url||'';showPrice(i.price);showPhoto(isPhoto(i.img)?i.img:'');linkError('');$('editSave').disabled=false;$('cartEdit').hidden=false;
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
 }
 // photos are shrunk on the phone and kept inside the item itself
 const isPhoto=v=>typeof v==='string'&&v.startsWith('data:image/');
 const isPicLink=v=>/^https?:\/\/[^\s]+\.(jpe?g|png|gif|webp)(\?[^\s]*)?$/i.test(v||'');
 let editImg='';
-function showPhoto(v){editImg=v;$('editShot').hidden=!v;if(v)$('editThumb').src=v;else $('editThumb').removeAttribute('src');$('editPick').textContent=v?'바꾸기':'사진 추가'}
+function showPhoto(v){editImg=v;$('editShot').hidden=!v;if(v)$('editThumb').src=v;else $('editThumb').removeAttribute('src')}
 async function shrinkPhoto(file){
   const bmp=await createImageBitmap(file),c=document.createElement('canvas');let side=900,q=.8,out='';
   for(let k=0;k<8;k++){
@@ -1104,40 +1102,45 @@ async function shrinkPhoto(file){
 }
 async function takePhoto(file){
   if(!file||!/^image\//.test(file.type))return;
-  const id=editId;$('editSave').disabled=true;$('editPick').textContent='사진 넣는 중';
+  const id=editId;$('editSave').disabled=true;linkError('');
   try{const v=await shrinkPhoto(file);if(editId===id)showPhoto(v)}
-  catch(e){if(editId===id){showPhoto(editImg);$('editPick').textContent='다른 사진을 골라 주세요'}}
+  catch(e){if(editId===id)linkError('이 사진은 넣지 못했어요.')}
   if(editId===id)$('editSave').disabled=false;
 }
-$('editPick').onclick=()=>$('editFile').click();
-// phones don't paste pictures into a text box, so offer a button that reads the clipboard
-$('editPaste').hidden=!navigator.clipboard?.read;
-$('editPaste').onclick=async()=>{
-  try{
-    for(const item of await navigator.clipboard.read()){const t=item.types.find(t=>t.startsWith('image/'));if(t){takePhoto(await item.getType(t));return}}
-    const text=await navigator.clipboard.readText(),link=findUrl(text);
-    if(link){$('editUrl').value=link;const n=findPrice(text);if(n&&!$('editPrice').value)showPrice(n);return}
-    $('editPaste').textContent='복사한 게 없어요';
-  }catch(e){$('editPaste').textContent='붙여넣기가 안 돼요'}
+// the link box behaves like a text field
+const linkBox=$('editUrl');
+Object.defineProperty(linkBox,'value',{get:()=>linkBox.textContent.trim(),set:v=>{linkBox.textContent=v}});
+const linkError=t=>{$('linkErr').textContent=t;$('linkErr').hidden=!t};
+linkBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('editForm').requestSubmit()}};
+// paste into the link box: a picture becomes the preview, text stays text (and may carry the price)
+linkBox.onpaste=e=>{
+  e.preventDefault();linkError('');
+  const d=e.clipboardData,f=[...(d?.files||[])].find(f=>/^image\//.test(f.type));
+  if(f){takePhoto(f);return}
+  const text=d?.getData('text/plain')||'',n=findPrice(text);if(n&&!$('editPrice').value)showPrice(n);
+  const link=findUrl(text);if(link){linkBox.value=link;return}
+  document.execCommand('insertText',false,text.replace(/\s+/g,' '));
 };
-$('editFile').onchange=()=>{takePhoto($('editFile').files[0]);$('editFile').value=''};
-$('editImgDel').onclick=()=>showPhoto('');
+// some keyboards drop the picture straight into the box instead of pasting
+new MutationObserver(()=>{
+  const img=linkBox.querySelector('img');if(!img)return;
+  const src=img.src;img.remove();
+  if(/^(data|blob):/.test(src))fetch(src).then(r=>r.blob()).then(takePhoto).catch(()=>linkError('사진을 넣지 못했어요.'));
+}).observe(linkBox,{childList:true,subtree:true});
 // on a computer, a copied picture can be pasted straight in
-document.addEventListener('paste',e=>{if($('cartEdit').hidden)return;const f=[...(e.clipboardData?.files||[])].find(f=>/^image\//.test(f.type));if(f){e.preventDefault();takePhoto(f)}});
+document.addEventListener('paste',e=>{if($('cartEdit').hidden||$('editUrl').contains(e.target))return;const f=[...(e.clipboardData?.files||[])].find(f=>/^image\//.test(f.type));if(f){e.preventDefault();takePhoto(f)}});
 $('viewer').onclick=()=>{$('viewer').hidden=true};
 const closeEdit=()=>{$('cartEdit').hidden=true;editId=null};
 // the finger that opened the panel may lift over the dimmed area, so only a fresh press closes it
 $('cartEdit').onpointerdown=e=>{if(e.target===$('cartEdit'))closeEdit()};
 $('editCancel').onclick=closeEdit;
-$('editUrl').oninput=()=>$('editUrl').setCustomValidity('');
+$('editUrl').oninput=()=>linkError('');
 $('editPrice').oninput=()=>showPrice(toWon($('editPrice').value));
-// text pasted into the link box: fill the price from it when there is none yet
-$('editUrl').onpaste=e=>{const n=findPrice(e.clipboardData?.getData('text')||'');if(n&&!$('editPrice').value)showPrice(n)};
 $('editForm').onsubmit=e=>{
   e.preventDefault();const i=cart.find(c=>c.id===editId),name=$('editName').value.trim(),link=$('editUrl').value.trim(),url=link?findUrl(link):'';
   if(!i){closeEdit();return}
   if(!name)return;
-  if(link&&!url){$('editUrl').setCustomValidity('http로 시작하는 주소를 붙여 넣어 주세요.');$('editUrl').reportValidity();return}
+  if(link&&!url){linkError('http로 시작하는 주소를 붙여 넣어 주세요.');return}
   cartSet(i,{name,url,img:editImg,price:toWon($('editPrice').value)});closeEdit();drawCart();
 };
 $('editDel').onclick=()=>{
