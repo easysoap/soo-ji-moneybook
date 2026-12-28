@@ -332,6 +332,8 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #cartList li.done .name{text-decoration:none}#cartList li.done .title{text-decoration:line-through}
 #cartList .when{font-size:12px}#cartList .price+.when::before{content:"· ";color:#b5b5bb}
 #cartList li.done .price{opacity:1;color:#b5b5bb}
+#editForm .daterow{display:flex;align-items:center;justify-content:space-between;margin-left:14px;padding-right:12px;border-top:1px solid #e5e5ea;min-height:46px;font-size:16px;color:#8e8e93}#editForm .daterow[hidden]{display:none}
+#cartEdit #editForm #editDate{width:auto;height:44px;padding:0;text-align:right;font-family:inherit;color:#111;-webkit-appearance:none;appearance:none;-webkit-user-select:auto;user-select:auto}
 </style>
 </head>
 <body>
@@ -436,7 +438,7 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 <div id="toast" role="status" hidden></div>
 <div id="cartEdit" hidden><form id="editForm" autocomplete="off">
   <span class="friends" role="img" aria-label="팝업 위로 빼꼼 내다보는 치이카와 친구들"><img src="hq1.png" alt=""><img src="hq2.png" alt=""><img src="hq3.png" alt=""></span>
-  <div class="group"><input id="editName" maxlength="30" placeholder="항목 이름" aria-label="항목 이름" required><div class="linkrow"><div id="editUrl" contenteditable="true" role="textbox" inputmode="url" aria-label="링크" data-ph="링크"></div><span id="editShot" hidden><img id="editThumb" alt="첨부한 사진"><button type="button" id="editImgDel" aria-label="사진 빼기">✕</button></span></div><p id="linkErr" hidden></p><input id="editPrice" inputmode="numeric" maxlength="11" placeholder="가격" aria-label="가격"></div>
+  <div class="group"><input id="editName" maxlength="30" placeholder="항목 이름" aria-label="항목 이름" required><div class="linkrow"><div id="editUrl" contenteditable="true" role="textbox" inputmode="url" aria-label="링크" data-ph="링크"></div><span id="editShot" hidden><img id="editThumb" alt="첨부한 사진"><button type="button" id="editImgDel" aria-label="사진 빼기">✕</button></span></div><p id="linkErr" hidden></p><input id="editPrice" inputmode="numeric" maxlength="11" placeholder="가격" aria-label="가격"><label class="daterow" id="dateRow" hidden><span>산 날짜</span><input id="editDate" type="date"></label></div>
   <button id="editSave">저장</button>
   <div class="btns"><button type="button" id="editCancel">취소</button><button type="button" id="editDel">삭제</button></div>
 </form></div>
@@ -1092,7 +1094,7 @@ function drawCart(){
     })));
     const name=el('span',null,'name'),text=el('span',i.name,'title'),head=el('span',null,'head'),meta=el('span',null,'meta'),marks=el('span',null,'marks');head.append(text);
     if(i.price>0)meta.append(el('em',i.price.toLocaleString('ko-KR')+'원','price'));
-    if(i.done&&/^\d{4}-\d\d-\d\d$/.test(i.boughtAt||''))meta.append(el('em',Number(i.boughtAt.slice(5,7))+'/'+Number(i.boughtAt.slice(8))+' 구매','when'));
+    const day=boughtDay(i);if(day)meta.append(el('em',Number(day.slice(5,7))+'/'+Number(day.slice(8))+' 구매','when'));
     if(/^https?:\/\//i.test(i.url||'')){const a=el('a',null,'golink');a.innerHTML=LINK_ICON;a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',i.name+' 링크 열기');marks.append(a)}
     if(isPhoto(i.img)){const b=el('button',null,'shot');b.type='button';b.innerHTML=PHOTO_ICON;b.setAttribute('aria-label',i.name+' 사진 보기');b.onclick=()=>{$('viewImg').src=i.img;$('viewer').hidden=false};marks.append(b)}
     const words=el('span',null,'words');words.append(head);if(meta.childNodes.length)words.append(meta);name.append(words);if(marks.childNodes.length)name.append(marks);
@@ -1122,11 +1124,13 @@ let editId=null,delArmed=false;
 for(const box of [$('cart'),$('cartEdit')])box.addEventListener('selectstart',e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(!t?.closest('input,#editUrl'))e.preventDefault()});
 // a bought item goes into the ledger under today's date; unchecking takes it out again
 const spendId=id=>'cart-'+id;
+const spendOf=id=>items.find(x=>x.id===spendId(id));
+function boughtDay(i){const d=i.done?spendOf(i.id)?.date||i.boughtAt:'';return /^\d{4}-\d\d-\d\d$/.test(d||'')?d:''}
 const dayNow=()=>{const d=new Date();return ym(d)+'-'+pad(d.getDate())};
 let toastTimer=0,paidFor=null;
 function toast(text){const t=$('toast');t.textContent=text;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},2200)}
-function record(i,amount,date,who){
-  return db.collection('expenses').doc(spendId(i.id)).set({date,amount,memo:i.name,cat:guessCat(i.name)||'생활용품',who}).catch(fail);
+function record(i,amount,date,who,cat){
+  return db.collection('expenses').doc(spendId(i.id)).set({date,amount,memo:i.name,cat:cat||guessCat(i.name)||'생활용품',who}).catch(fail);
 }
 function bought(i){
   if(i.price>0){const d=i.boughtAt||dayNow();record(i,i.price,d,me);toast('가계부에 넣었어요 · '+Number(d.slice(5,7))+'/'+Number(d.slice(8)));return}
@@ -1156,7 +1160,7 @@ function holdToEdit(li,id){
 }
 function openEdit(id){
   const i=cart.find(c=>c.id===id);if(!i||!$('cartEdit').hidden)return;
-  editId=id;delArmed=false;$('editDel').textContent='삭제';$('editName').value=i.name;$('editUrl').value=i.url||'';showPrice(i.price);$('editPrice').placeholder='가격';showPhoto(isPhoto(i.img)?i.img:'');linkError('');$('editSave').disabled=false;$('cartEdit').hidden=false;
+  editId=id;delArmed=false;$('editDel').textContent='삭제';$('editName').value=i.name;$('editUrl').value=i.url||'';showPrice(i.price);$('dateRow').hidden=!i.done;$('editDate').value=boughtDay(i);$('editPrice').placeholder='가격';showPhoto(isPhoto(i.img)?i.img:'');linkError('');$('editSave').disabled=false;$('cartEdit').hidden=false;
   getSelection()?.removeAllRanges();
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
 }
@@ -1234,9 +1238,10 @@ $('editForm').onsubmit=e=>{
   if(!i){closeEdit();return}
   if(!name)return;
   if(link&&!url){linkError('http로 시작하는 주소를 붙여 넣어 주세요.');return}
-  cartSet(i,{name,url,img:editImg,price:toWon($('editPrice').value)});
-  const old=i.done&&items.find(x=>x.id===spendId(i.id));
-  if(i.done&&i.price>0)record(i,i.price,old?old.date:i.boughtAt||dayNow(),old?old.who:me);
+  const day=i.done?$('editDate').value||boughtDay(i)||dayNow():'';
+  const old=i.done&&spendOf(i.id);
+  cartSet(i,{name,url,img:editImg,price:toWon($('editPrice').value),...(day?{boughtAt:day}:{})});
+  if(i.done&&i.price>0)record(i,i.price,day,old?old.who:me,old?old.cat:'');
   closeEdit();drawCart();
 };
 $('editDel').onclick=()=>{
