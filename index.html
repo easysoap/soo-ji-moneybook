@@ -334,6 +334,13 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #cartList li.done .price{opacity:1;color:#b5b5bb}
 #editForm .daterow{display:flex;align-items:center;justify-content:space-between;margin-left:14px;padding-right:12px;border-top:1px solid #e5e5ea;min-height:46px;font-size:16px;color:#8e8e93}#editForm .daterow[hidden]{display:none}
 #cartEdit #editForm #editDate{width:auto;height:44px;padding:0;text-align:right;font-family:inherit;color:#111;-webkit-appearance:none;appearance:none;-webkit-user-select:auto;user-select:auto}
+/* calendar entries read like the basket: same sizes, weights, spacing and hairlines */
+#dayList li,#recent li{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:10px 0;box-sizing:border-box}
+#dayList li+li,#recent li+li{border-top:1px solid #f0f0f2}
+#dayList li.tap .row,#recent li.tap .row{font-size:16px;line-height:20px}
+#dayList li.tap .row span,#recent li.tap .row span{font-weight:400}
+#dayList li.tap strong,#recent li.tap strong{font-weight:400;font-variant-numeric:tabular-nums}
+#dayList small,#recent small{font-size:12px;line-height:16px;color:#8e8e93}
 </style>
 </head>
 <body>
@@ -1257,6 +1264,32 @@ $('cartForm').onsubmit=e=>{
   addedId=id;cartDoc(id).set(item).catch(fail);showAdded();
   $('cartName').value='';
 };
+
+// the phone's back button closes what is on top, and leads home before it leaves the app
+const homeTab=document.querySelector('[data-tab="home"]');
+const layers=[   // bottom first; each: is it showing, and how to close it
+  [()=>!homeTab.hasAttribute('aria-current'),()=>homeTab.click()],
+  ...[['cart',()=>$('cartClose').click()],['qsheet',closeQuick],['sheet',closeForm],['scan',()=>$('scanClose').click()],['cartEdit',closeEdit],['paid',closePaid],['viewer',()=>{$('viewer').hidden=true}]]
+    .map(([id,close])=>[()=>!$(id).hidden,close])
+];
+const openCount=()=>layers.filter(l=>l[0]()).length;
+let depth=0,rewinding=false;
+history.replaceState({depth:0},'');
+function syncBack(){   // one history step for each open layer
+  if(rewinding)return;
+  const n=openCount();
+  while(depth<n)history.pushState({depth:++depth},'');
+  if(depth>n){rewinding=true;const back=depth-n;depth=n;history.go(-back)}
+}
+addEventListener('popstate',e=>{
+  const to=e.state?.depth||0;
+  if(rewinding){rewinding=false;depth=to;syncBack();return}
+  depth=to;
+  for(let k=layers.length-1;k>=0&&openCount()>to;k--)if(layers[k][0]())layers[k][1]();
+});
+const backWatch=new MutationObserver(syncBack);
+['cart','qsheet','sheet','scan','cartEdit','paid','viewer'].forEach(id=>backWatch.observe($(id),{attributes:true,attributeFilter:['hidden']}));
+backWatch.observe(homeTab,{attributes:true,attributeFilter:['aria-current']});
 
 // keep the screen still while typing: freeze the page behind, and fit each panel to the space above the keyboard
 const PANELS=['cart','cartEdit','paid','qsheet','sheet'].map($);
